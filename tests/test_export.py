@@ -16,7 +16,7 @@ FIXTURES = os.path.join(ROOT, "tests", "fixtures", "library")
 
 def _load_exporter():
     spec = importlib.util.spec_from_file_location("export_cs2_chickens",
-                                                  os.path.join(ROOT, "tools", "export_cs2_chickens.py"))
+                                                  os.path.join(ROOT, "cs_chicken", "export_cs2_chickens.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

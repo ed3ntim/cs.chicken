@@ -39,7 +39,7 @@ def errors():
 def status_text():
     cat = get_catalog()
     if not len(cat):
-        return "No chickens loaded: set the library folder (see below)"
+        return "No chickens loaded: click Create Library"
     incomplete = sum(1 for c in cat if not c.complete)
     text = f"{len(cat)} chickens and eggs loaded"
     return text + (f", {incomplete} incomplete" if incomplete else "")

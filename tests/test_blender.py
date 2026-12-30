@@ -206,8 +206,6 @@ class SpawnTest(unittest.TestCase):
     def test_ui_classes(self):
         self.assertTrue(hasattr(bpy.types, "CSCHICKEN_PT_placement"))
         self.assertFalse(hasattr(bpy.types, "CSCHICKEN_PT_spawn"))
-        # no user library in the tests: nothing to render previews for
-        self.assertFalse(bpy.ops.cs_chicken.render_previews.poll())
 
 
 class PreviewTest(unittest.TestCase):
@@ -231,10 +229,6 @@ class PreviewTest(unittest.TestCase):
             registry.preview_icon(hen)  # icon ids stay 0 in background mode, must not raise
             self.assertIn(hen.id, registry._previews)
         registry.refresh()
-        cmd = preview_render.command("lib", missing_only=False, blender="blender")
-        self.assertEqual(cmd[:2], ["blender", "-b"])
-        self.assertIn("--all", cmd)
-        self.assertEqual(cmd[cmd.index("--") + 1], "lib")
 
 
 class ApiTest(unittest.TestCase):

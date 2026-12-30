@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Copyright (c) 2026 ed3n
 """Operators: spawn, spawn all variants (demo, not in the UI), remove,
-appearance, library, previews."""
+appearance, library."""
 
 import os
 
@@ -184,68 +184,6 @@ class CSCHICKEN_OT_clear_templates(bpy.types.Operator):
         return {"FINISHED"}
 
 
-_job = None  # running preview render (subprocess.Popen)
-
-
-def preview_job_running():
-    return _job is not None and _job.poll() is None
-
-
-def _redraw():
-    for window in bpy.context.window_manager.windows:
-        for area in window.screen.areas:
-            if area.type in {"VIEW_3D", "PREFERENCES"}:
-                area.tag_redraw()
-
-
-def _poll_job():
-    global _job
-    if preview_job_running():
-        return 1.0
-    code = _job.returncode if _job is not None else None
-    _job = None
-    registry.clear_previews()
-    _redraw()
-    if code:
-        utils.log.warning("cs.chicken: preview render ended with code %s", code)
-    return None
-
-
-def missing_previews():
-    """Complete chickens of the user library without a rendered preview."""
-    folder = utils.user_library_dir()
-    if not folder:
-        return 0
-    return sum(1 for c in registry.get_catalog()
-               if c.complete and c.preview.startswith(folder) and not os.path.isfile(c.preview))
-
-
-class CSCHICKEN_OT_render_previews(bpy.types.Operator):
-    """Render preview images of the chicken library in the background (about one second
-    per chicken); the list shows them once they are done"""
-    bl_idname = "cs_chicken.render_previews"
-    bl_label = "Render Previews"
-
-    all: BoolProperty(name="All", default=False, description="Render every preview again, not only missing ones",
-                      options={"SKIP_SAVE"})
-
-    @classmethod
-    def poll(cls, context):
-        return bool(utils.user_library_dir()) and not preview_job_running()
-
-    def execute(self, context):
-        global _job
-        from .. import preview_render
-        try:
-            _job = preview_render.start(utils.user_library_dir(), missing_only=not self.all)
-        except OSError as exc:
-            self.report({"ERROR"}, f"Could not start Blender for the previews: {exc}")
-            return {"CANCELLED"}
-        bpy.app.timers.register(_poll_job, first_interval=1.0)
-        self.report({"INFO"}, "Rendering previews in the background")
-        return {"FINISHED"}
-
-
 class CSCHICKEN_OT_select_in_library(bpy.types.Operator):
     """Select the active chicken in the library list"""
     bl_idname = "cs_chicken.select_in_library"
@@ -274,7 +212,7 @@ class CSCHICKEN_OT_select_in_library(bpy.types.Operator):
 
 classes = (CSCHICKEN_OT_spawn, CSCHICKEN_OT_spawn_variants, CSCHICKEN_OT_remove, CSCHICKEN_OT_randomize,
            CSCHICKEN_OT_refresh_library, CSCHICKEN_OT_open_user_folder, CSCHICKEN_OT_clear_templates,
-           CSCHICKEN_OT_render_previews, CSCHICKEN_OT_select_in_library)
+           CSCHICKEN_OT_select_in_library)
 
 
 def model_exists(chicken):

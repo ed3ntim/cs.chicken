@@ -86,7 +86,6 @@ class CSCHICKEN_PG_browser(bpy.types.PropertyGroup):
     breed: EnumProperty(name="Breed", items=_breed_items, update=_on_filter)
     items: CollectionProperty(type=CSCHICKEN_PG_item)
     index: IntProperty(default=-1)
-    show_preview: BoolProperty(name="Preview", default=True)
 
     def selected(self):
         if 0 <= self.index < len(self.items):

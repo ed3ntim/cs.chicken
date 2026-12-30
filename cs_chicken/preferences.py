@@ -8,10 +8,27 @@ add-on (cs.blend, register(host)) the host keeps the settings and draws
 them through draw_prefs(); no AddonPreferences, no uninstall button.
 """
 
+import os
+
 import bpy
 from bpy.props import BoolProperty, PointerProperty, StringProperty
 
 from . import utils
+from .kit import buttons
+
+
+def _refresh_library():
+    bpy.ops.cs_chicken.refresh_library()
+
+
+KIT = buttons.Kit(
+    prefix="cs_chicken", title="cs.chicken", package="cs_chicken",
+    version=buttons.manifest_version(utils.ADDON_DIR), addon_dir=utils.ADDON_DIR, repo="ed3ntim/cs.chicken", asset="cs_chicken.zip",
+    protected=("chickens/bundled",), user_path=utils.user_path,
+    script=os.path.join(utils.ADDON_DIR, "export_cs2_chickens.py"),
+    library_path=utils.library_target, on_library=_refresh_library, size_hint="about 1 GB while exporting",
+    settings=utils.prefs, website="https://ed3n.gallery/apps/cs-chicken/",
+    export_args=("--blender", bpy.app.binary_path))
 
 
 def install_location(context):
@@ -74,9 +91,15 @@ def _on_path_change(self, context):
 class CSCHICKEN_PG_settings(bpy.types.PropertyGroup):
     user_path: StringProperty(
         name="Chicken Library Folder",
-        description="Folder made by tools/export_cs2_chickens.py (catalog.json, models, textures)",
+        description="Folder for the exported chickens (catalog.json, models, textures)",
         subtype="DIR_PATH",
         update=_on_path_change,
+    )
+    cs2_path: StringProperty(
+        name="CS2 Folder",
+        description="Only needed when CS2 is not found automatically: the folder "
+                    "\"Counter-Strike Global Offensive\"",
+        subtype="DIR_PATH",
     )
     include_incomplete: BoolProperty(
         name="List Incomplete Chickens", default=True,
@@ -86,25 +109,15 @@ class CSCHICKEN_PG_settings(bpy.types.PropertyGroup):
 
 def draw_prefs(layout, settings):
     """Settings UI, for the AddonPreferences and for a host add-on."""
-    layout.prop(settings, "user_path")
+    layout.prop(settings, "user_path", placeholder=utils.DEFAULT_LIBRARY_DIR)
+    KIT.draw_cs2(layout)
+    KIT.draw_library(layout)
     row = layout.row(align=True)
     row.operator("cs_chicken.refresh_library", icon="FILE_REFRESH")
     row.operator("cs_chicken.open_user_folder", icon="FILEBROWSER")
     layout.prop(settings, "include_incomplete")
     from .library import registry
-    from .ops import chicken_ops
     layout.label(text=registry.status_text(), icon="INFO")
-    row = layout.row(align=True)
-    if chicken_ops.preview_job_running():
-        row.label(text="Rendering previews in the background ...", icon="RENDER_STILL")
-    else:
-        missing = chicken_ops.missing_previews()
-        row.operator("cs_chicken.render_previews", icon="RENDER_STILL",
-                     text=f"Render Previews ({missing} missing)" if missing else "Render Previews")
-        row.operator("cs_chicken.render_previews", text="Render All Again", icon="FILE_REFRESH").all = True
-    col = layout.column(align=True)
-    col.label(text="Export the CS2 chickens from your own game install:", icon="INFO")
-    col.label(text="  python tools/export_cs2_chickens.py --out <folder> --download-s2v")
 
 
 class CSCHICKEN_AP_preferences(bpy.types.AddonPreferences):
@@ -114,8 +127,11 @@ class CSCHICKEN_AP_preferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
+        KIT.draw_update(layout)
+        layout.separator()
         draw_prefs(layout, self.settings)
         layout.separator()
+        KIT.draw_links(layout)
         row = layout.row()
         row.alert = True
         row.operator("cs_chicken.uninstall", icon="TRASH")
@@ -131,6 +147,7 @@ def register(host=None):
     global _standalone
     bpy.utils.register_class(CSCHICKEN_PG_settings)
     _standalone = host is None
+    KIT.register(_standalone)
     if not _standalone:
         return
     bpy.utils.register_class(CSCHICKEN_OT_uninstall)
@@ -139,6 +156,7 @@ def register(host=None):
 
 def unregister():
     global _standalone
+    KIT.unregister()
     if _standalone:
         bpy.utils.unregister_class(CSCHICKEN_AP_preferences)
         bpy.utils.unregister_class(CSCHICKEN_OT_uninstall)

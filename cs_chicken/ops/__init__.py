@@ -13,7 +13,5 @@ def register():
 
 
 def unregister():
-    if bpy.app.timers.is_registered(chicken_ops._poll_job):
-        bpy.app.timers.unregister(chicken_ops._poll_job)
     for cls in reversed(chicken_ops.classes):
         bpy.utils.unregister_class(cls)

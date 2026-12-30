@@ -22,7 +22,7 @@ one instance per module and provides ``host.settings(MODULE_ID)`` and
 bl_info = {
     "name": "cs.chicken",
     "author": "ed3n",
-    "version": (0, 4, 0),
+    "version": (0, 5, 0),
     "blender": (4, 5, 0),
     "location": "3D Viewport > Sidebar > cs.chicken",
     "description": "Spawn the CS2 chickens and eggs with their materials",

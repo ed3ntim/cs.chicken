@@ -9,13 +9,11 @@ user's scene is not touched::
 
     blender -b --factory-startup --python cs_chicken/preview_render.py -- <library> [--all] [--size 256]
 
-The add-on starts it with ``start()`` (button *Render Previews*), the export
-tool after an export. Without ``--all`` only missing previews are rendered.
+The exporter runs it after an export. Without ``--all`` only missing previews are rendered.
 """
 
 import math
 import os
-import subprocess
 import sys
 
 SIZE = 256
@@ -138,25 +136,6 @@ def render_all(library, out_dir=None, size=SIZE, missing_only=True, ids=None, lo
         done += 1
         log(f"[{i}/{len(todo)}] {chicken.label}")
     return done
-
-
-def command(library, missing_only=True, size=SIZE, blender=None):
-    """Command line that renders the previews of ``library`` in a background Blender."""
-    if blender is None:
-        import bpy
-        blender = bpy.app.binary_path
-    cmd = [blender, "-b", "--factory-startup", "--python-exit-code", "1",
-           "--python", os.path.abspath(__file__), "--", library, "--size", str(int(size))]
-    if not missing_only:
-        cmd.append("--all")
-    return cmd
-
-
-def start(library, missing_only=True):
-    """Start the background render, returns the process."""
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    return subprocess.Popen(command(library, missing_only), stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, creationflags=flags)
 
 
 def main(argv):

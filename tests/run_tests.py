@@ -30,6 +30,7 @@ if "cs_chicken" not in bpy.context.preferences.addons:
 from cs_chicken import utils  # noqa: E402
 FIXTURES = os.path.join(HERE, "fixtures", "library")
 utils.CORE_LIBRARY_DIR = FIXTURES
+utils.DEFAULT_LIBRARY_DIR = ""    # never the library of the person testing
 
 suite = unittest.defaultTestLoader.discover(HERE, pattern="test_*.py")
 result = unittest.TextTestRunner(verbosity=2).run(suite)
