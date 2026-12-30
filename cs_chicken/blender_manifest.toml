@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "cs_chicken"
-version = "0.5.0"
+version = "0.5.1"
 name = "cs.chicken"
 tagline = "Spawn the CS2 chickens and eggs with their materials"
 maintainer = "ed3n <contact@ed3n.gallery>"
